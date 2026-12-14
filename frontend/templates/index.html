@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AgentHub | Dashboard</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- ================= SIDEBAR ================= -->
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">A</div>
+                <span>AgentHub</span>
+            </div>
+
+            <div class="sidebar-section">
+
+                <p class="sidebar-label">WORKSPACE</p>
+
+                <nav class="navigation">
+
+                    <a href="#" class="nav-link active">
+                        <span>▦</span>
+                        Dashboard
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span>◈</span>
+                        Agent Library
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span>⇄</span>
+                        Automations
+                    </a>
+
+                    <a href="#" class="nav-link">
+                        <span>◷</span>
+                        Task History
+                    </a>
+
+                </nav>
+
+            </div>
+
+            <div class="sidebar-bottom">
+
+                <p class="sidebar-label">PREFERENCES</p>
+
+                <a href="#" class="nav-link">
+                    <span>⚙</span>
+                    Settings
+                </a>
+
+                <div class="system-status">
+                    <span class="status-dot"></span>
+
+                    <div>
+                        <strong>System Online</strong>
+                        <small>Running locally</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </aside>
+
+
+        <!-- ================= MAIN CONTENT ================= -->
+
+        <main class="main-content">
+
+            <!-- ================= TOP HEADER ================= -->
+
+            <header class="topbar">
+
+                <div>
+                    <p class="breadcrumb">Workspace / Dashboard</p>
+                    <h2>Dashboard</h2>
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="local-badge">
+                        <span class="status-dot"></span>
+                        Offline Mode
+                    </div>
+
+                    <div class="profile">
+
+                        <div class="profile-avatar">U</div>
+
+                        <div>
+                            <strong>Local User</strong>
+                            <small>Administrator</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- ================= DASHBOARD PAGE ================= -->
+
+            <div id="dashboard-page" class="page-section">
+
+                <section class="welcome-section">
+
+                    <div>
+                        <h1>Welcome to AgentHub</h1>
+
+                        <p>
+                            Manage your automation workflows
+                            and process files in one place.
+                        </p>
+                    </div>
+
+                    <button class="primary-button">
+                        + New Automation
+                    </button>
+
+                </section>
+
+
+                <!-- Dashboard Statistics -->
+
+                <section class="stats-grid">
+
+                    <div class="stat-card">
+                        <p>Total Agents</p>
+                        <h2 id="total-agents">0</h2>
+                        <small>Registered agents</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Total Tasks</p>
+                        <h2 id="total-tasks">0</h2>
+                        <small>Tasks created</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Completed Tasks</p>
+                        <h2 id="completed-tasks">0</h2>
+                        <small>Successfully completed</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Failed Tasks</p>
+                        <h2 id="failed-tasks">0</h2>
+                        <small>Tasks requiring attention</small>
+                    </div>
+
+                </section>
+
+
+                <!-- Dashboard Grid -->
+
+                <section class="dashboard-grid">
+
+                    <!-- Available Agents -->
+
+                    <div class="content-card agents-card">
+
+                        <div class="section-header">
+
+                            <div>
+                                <h3>Available Agents</h3>
+                                <p>Your automation workspace</p>
+                            </div>
+
+                            <a href="#">View all →</a>
+
+                        </div>
+
+                        <div id="agent-list" class="agent-list">
+
+                            <div class="empty-state">
+
+                                <div class="empty-icon">◈</div>
+
+                                <h4>No agents available yet</h4>
+
+                                <p>
+                                    Your automation agents
+                                    will appear here.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Quick Actions -->
+
+                    <div class="content-card quick-actions-card">
+
+                        <div class="section-header">
+
+                            <div>
+                                <h3>Quick Actions</h3>
+                                <p>Get started quickly</p>
+                            </div>
+
+                        </div>
+
+                        <div class="quick-actions">
+
+                            <button class="action-item">
+
+                                <span class="action-icon">↑</span>
+
+                                <span>
+                                    <strong>Upload Files</strong>
+                                    <small>Import files for processing</small>
+                                </span>
+
+                            </button>
+
+                            <button class="action-item">
+
+                                <span class="action-icon">◈</span>
+
+                                <span>
+                                    <strong>Explore Agents</strong>
+                                    <small>Browse automation agents</small>
+                                </span>
+
+                            </button>
+
+                            <button class="action-item">
+
+                                <span class="action-icon">◷</span>
+
+                                <span>
+                                    <strong>View Task History</strong>
+                                    <small>Monitor previous tasks</small>
+                                </span>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- Recent Tasks -->
+
+                <section class="content-card recent-tasks-card">
+
+                    <div class="section-header">
+
+                        <div>
+                            <h3>Recent Tasks</h3>
+                            <p>Monitor your latest automation activity</p>
+                        </div>
+
+                        <a href="#">View history →</a>
+
+                    </div>
+
+                    <div class="table-container">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Task ID</th>
+                                    <th>Agent</th>
+                                    <th>Operation</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="recent-tasks">
+
+                                <tr>
+                                    <td colspan="5" class="empty-table">
+                                        No tasks available yet.
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- ================= AGENT LIBRARY PAGE ================= -->
+
+            <section
+                id="agent-library-page"
+                class="page-section"
+                hidden
+            >
+
+                <div class="page-heading">
+
+                    <div>
+                        <h1>Agent Library</h1>
+
+                        <p>
+                            Explore and manage your automation agents.
+                        </p>
+                    </div>
+
+                    <button
+                        class="primary-button"
+                        id="add-agent-button"
+                    >
+                        + Register Agent
+                    </button>
+
+                </div>
+
+
+                <!-- Search and Filters -->
+
+                <div class="library-toolbar">
+
+                    <input
+                        type="search"
+                        id="agent-search"
+                        placeholder="Search agents..."
+                    >
+
+                    <select id="category-filter">
+
+                        <option value="all">All Categories</option>
+
+                        <option value="Data Processing">
+                            Data Processing
+                        </option>
+
+                        <option value="Testing">
+                            Testing
+                        </option>
+
+                        <option value="General">
+                            General
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Agent Cards -->
+
+                <div
+                    id="library-agent-list"
+                    class="library-agent-grid"
+                >
+
+                    <div class="empty-state">
+
+                        <h4>Loading agents...</h4>
+
+                        <p>
+                            Please wait while AgentHub
+                            retrieves your agents.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ================= TASK HISTORY PAGE ================= -->
+
+            <section
+                id="task-history-page"
+                class="page-section"
+                hidden
+            >
+
+                <!-- Page Heading -->
+
+                <div class="page-heading">
+
+                    <div>
+                        <h1>Task History</h1>
+
+                        <p>
+                            Monitor and review your automation activity.
+                        </p>
+                    </div>
+
+                    <button
+                        id="refresh-tasks-button"
+                        class="primary-button"
+                    >
+                        ↻ Refresh
+                    </button>
+
+                </div>
+
+
+                <!-- Task Statistics -->
+
+                <section class="stats-grid task-stats-grid">
+
+                    <div class="stat-card">
+                        <p>Total Tasks</p>
+                        <h2 id="history-total-tasks">0</h2>
+                        <small>All recorded tasks</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Pending</p>
+                        <h2 id="history-pending-tasks">0</h2>
+                        <small>Waiting to execute</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Processing</p>
+                        <h2 id="history-processing-tasks">0</h2>
+                        <small>Currently running</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Completed</p>
+                        <h2 id="history-completed-tasks">0</h2>
+                        <small>Successfully completed</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Failed</p>
+                        <h2 id="history-failed-tasks">0</h2>
+                        <small>Tasks requiring attention</small>
+                    </div>
+
+                </section>
+
+
+                <!-- Task Search and Filters -->
+
+                <div class="task-history-toolbar">
+
+                    <input
+                        type="search"
+                        id="task-search"
+                        placeholder="Search by task name or agent..."
+                    >
+
+                    <select id="task-status-filter">
+
+                        <option value="all">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="completed">Completed</option>
+                        <option value="failed">Failed</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Task History Table -->
+
+                <section class="content-card task-history-card">
+
+                    <div class="section-header">
+
+                        <div>
+                            <h3>All Tasks</h3>
+                            <p>Complete record of automation activity.</p>
+                        </div>
+
+                    </div>
+
+                    <div class="table-container">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Task ID</th>
+                                    <th>Agent</th>
+                                    <th>Operation</th>
+                                    <th>Status</th>
+                                    <th>Created At</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="task-history-list">
+
+                                <tr>
+                                    <td colspan="6" class="empty-table">
+                                        Loading tasks...
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- ================= AUTOMATIONS PAGE ================= -->
+
+            <section
+                id="automations-page"
+                class="page-section"
+                hidden
+            >
+
+                <!-- Page Heading -->
+
+                <div class="page-heading">
+
+                    <div>
+                        <h1>Automations</h1>
+
+                        <p>
+                            Create, manage and monitor your automation workflows.
+                        </p>
+                    </div>
+
+                    <button
+                        class="primary-button"
+                        id="create-automation-button"
+                    >
+                        + Create Automation
+                    </button>
+
+                </div>
+
+
+                <!-- Automation Statistics -->
+
+                <section class="stats-grid automation-stats-grid">
+
+                    <div class="stat-card">
+                        <p>Total Automations</p>
+                        <h2 id="total-automations">0</h2>
+                        <small>Created workflows</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Active</p>
+                        <h2 id="active-automations">0</h2>
+                        <small>Available workflows</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Completed Runs</p>
+                        <h2 id="automation-completed">0</h2>
+                        <small>Successful executions</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <p>Failed Runs</p>
+                        <h2 id="automation-failed">0</h2>
+                        <small>Unsuccessful executions</small>
+                    </div>
+
+                </section>
+
+
+                <!-- Automation Search and Filter -->
+
+                <div class="automation-toolbar">
+
+                    <input
+                        type="search"
+                        id="automation-search"
+                        placeholder="Search automations..."
+                    >
+
+                    <select id="automation-status-filter">
+
+                        <option value="all">All Automations</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Automation List -->
+
+                <section class="content-card automation-list-card">
+
+                    <div class="section-header">
+
+                        <div>
+                            <h3>Your Automations</h3>
+                            <p>Manage your configured workflows.</p>
+                        </div>
+
+                    </div>
+
+                    <div
+                        id="automation-list"
+                        class="automation-grid"
+                    >
+
+                        <div class="empty-state">
+
+                            <div class="empty-icon">⇄</div>
+
+                            <h4>No automations created yet</h4>
+
+                            <p>
+                                Create your first automation workflow
+                                to get started.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+
+            <!-- ================= FOOTER ================= -->
+
+            <footer class="footer">
+
+                <p>
+                    AgentHub · Offline Data Process Automation Platform
+                </p>
+
+                <p>
+                    All processing happens locally.
+                </p>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <script src="/static/js/app.js?v=2"></script>
+
+</body>
+
+</html>
