@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const libraryPage = document.getElementById("agent-library-page");
     const taskHistoryPage = document.getElementById("task-history-page");
     const automationPage = document.getElementById("automations-page");
+    const workspacePage = document.getElementById("agent-workspace-page");
 
     // Task History elements
     const historyTaskList = document.getElementById("task-history-list");
@@ -127,12 +128,14 @@ let allAutomations = [];
     libraryPage.hidden = page !== "agents";
     taskHistoryPage.hidden = page !== "history";
     automationPage.hidden = page !== "automations";
+    workspacePage.hidden = page !== "workspace";
 
     const titles = {
         dashboard: "Dashboard",
         agents: "Agent Library",
         history: "Task History",
-        automations: "Automations"
+        automations: "Automations",
+        workspace: "Agent Workspace"
     };
 
     const title = titles[page] || "Dashboard";
@@ -148,6 +151,7 @@ let allAutomations = [];
             (page === "dashboard" && label === "Dashboard") ||
             (page === "agents" && label === "Agent Library") ||
             (page === "history" && label === "Task History") ||
+            (page === "workspace" && label === "Agent Workspace") ||
             (page === "automations" && label === "Automations");
 
         link.classList.toggle("active", isActive);
@@ -960,6 +964,9 @@ historyTaskList.addEventListener("click", async event => {
             else if (label === "Automations") {
                 showPage("automations");
             }
+            else if (label === "Agent Workspace") {
+                showPage("workspace");
+            }
 
             else {
                 showToast(label + " page is coming soon.");
@@ -1152,6 +1159,507 @@ historyTaskList.addEventListener("click", async event => {
 
         });
     }
+    // ================= AGENT WORKSPACE =================
+
+        const workspaceAgent = document.getElementById("workspace-agent");
+        const workspaceOperation = document.getElementById("workspace-operation");
+        const workspaceFiles = document.getElementById("workspace-files");
+        const workspaceFileList = document.getElementById("workspace-file-list");
+        const workspaceOptions = document.getElementById("workspace-options");
+        const workspaceExecute = document.getElementById("workspace-execute");
+        const workspaceStatus = document.getElementById("workspace-status");
+        const workspaceResults = document.getElementById("workspace-results");
+
+        const workspaceAgentDescription = document.getElementById("workspace-agent-description");
+        const workspaceOperationDescription = document.getElementById("workspace-operation-description");
+
+        let workspaceAgents = [];
+        let uploadedWorkspaceFiles = [];
+        async function loadWorkspaceAgents() {
+            try {
+                const response = await fetch("/api/workspace/agents");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load executable agents.");
+                }
+
+                workspaceAgents = await response.json();
+
+                workspaceAgent.innerHTML = `
+                    <option value="">Choose an agent</option>
+                    ${workspaceAgents.map(agent => `
+                        <option value="${escapeHTML(agent.name)}">
+                            ${escapeHTML(agent.name)}
+                        </option>
+                    `).join("")}
+                `;
+
+            } catch (error) {
+                console.error("Workspace agent loading error:", error);
+
+                workspaceAgent.innerHTML = `
+                    <option value="">Unable to load agents</option>
+                `;
+
+                showToast(error.message);
+            }
+        }
+        workspaceAgent.addEventListener("change", () => {
+            const agent = workspaceAgents.find(
+                item => item.name === workspaceAgent.value
+            );
+
+            uploadedWorkspaceFiles = [];
+            workspaceFiles.value = "";
+            workspaceFileList.textContent = "No files uploaded.";
+
+            workspaceOperation.innerHTML = "";
+            workspaceOperation.disabled = !agent;
+
+            workspaceAgentDescription.textContent =
+                agent?.description || "Select an agent to begin.";
+
+            workspaceOperationDescription.textContent = "";
+
+            if (!agent) {
+                workspaceOperation.innerHTML =
+                    `<option value="">Select an agent first</option>`;
+                workspaceExecute.disabled = true;
+                return;
+            }
+
+            workspaceOperation.innerHTML = `
+                <option value="">Choose an operation</option>
+                ${agent.operations.map(operation => `
+                    <option value="${escapeHTML(operation.id)}">
+                        ${escapeHTML(operation.name)}
+                    </option>
+                `).join("")}
+            `;
+
+            workspaceFiles.accept = agent.supported_extensions
+                .map(extension => extension.toLowerCase())
+                .join(",");
+
+            workspaceOptions.value = "{}";
+            workspaceExecute.disabled = true;
+        });
+        workspaceOperation.addEventListener("change", () => {
+            const agent = workspaceAgents.find(
+                item => item.name === workspaceAgent.value
+            );
+
+            const operation = agent?.operations.find(
+                item => item.id === workspaceOperation.value
+            );
+
+            workspaceOperationDescription.textContent =
+                operation?.description || "";
+
+            workspaceOptions.value = "{}";
+
+            workspaceExecute.disabled = !(
+                workspaceAgent.value &&
+                workspaceOperation.value &&
+                uploadedWorkspaceFiles.length
+            );
+        });
+        function renderWorkspaceFiles() {
+            if (uploadedWorkspaceFiles.length === 0) {
+                workspaceFileList.textContent = "No files uploaded.";
+                updateWorkspaceExecuteState();
+                return;
+            }
+
+            workspaceFileList.innerHTML = uploadedWorkspaceFiles.map(file => `
+                <div class="workspace-file-item">
+                    <span>${escapeHTML(file.original_name)}</span>
+                    <small>${(file.size / 1024).toFixed(1)} KB</small>
+                </div>
+            `).join("");
+
+            updateWorkspaceExecuteState();
+        }
+
+        function updateWorkspaceExecuteState() {
+            workspaceExecute.disabled = !(
+                workspaceAgent.value &&
+                workspaceOperation.value &&
+                uploadedWorkspaceFiles.length > 0
+            );
+        }
+        workspaceFiles.addEventListener("change", async () => {
+            const selectedFiles = Array.from(workspaceFiles.files);
+
+            if (!selectedFiles.length) return;
+
+            const agent = workspaceAgents.find(
+                item => item.name === workspaceAgent.value
+            );
+
+            if (!agent) {
+                showToast("Select an agent first.");
+                workspaceFiles.value = "";
+                return;
+            }
+
+            const supportedExtensions = agent.supported_extensions.map(
+                extension => extension.toLowerCase()
+            );
+
+            const invalidFile = selectedFiles.find(file => {
+                const extension = file.name.substring(
+                    file.name.lastIndexOf(".")
+                ).toLowerCase();
+
+                return !supportedExtensions.includes(extension);
+            });
+
+            if (invalidFile) {
+                showToast(`Unsupported file format: ${invalidFile.name}`);
+                workspaceFiles.value = "";
+                return;
+            }
+
+            workspaceStatus.hidden = false;
+            workspaceStatus.textContent = "Uploading files...";
+
+            workspaceFiles.disabled = true;
+            workspaceExecute.disabled = true;
+
+            try {
+                const formData = new FormData();
+
+                selectedFiles.forEach(file => {
+                    formData.append("files", file);
+                });
+
+                const response = await fetch("/api/workspace/upload", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.detail || "File upload failed.");
+                }
+
+                uploadedWorkspaceFiles = [
+                    ...uploadedWorkspaceFiles,
+                    ...result.files
+                ];
+
+                renderWorkspaceFiles();
+
+                workspaceStatus.textContent = result.message;
+                showToast(result.message);
+
+            } catch (error) {
+                workspaceStatus.textContent = error.message;
+                showToast(error.message);
+                workspaceFiles.value = "";
+
+            } finally {
+                workspaceFiles.disabled = false;
+                updateWorkspaceExecuteState();
+            }
+        });
+        // ==========================================
+        
+        // ==========================================
+        // WORKSPACE EXECUTION REPORT
+        // ==========================================
+
+        function renderWorkspaceExecutionReport(result) {
+            const metadata = result.metadata || {};
+
+            const agentName = workspaceAgent.value || "Not available";
+
+            const operationName =
+                workspaceOperation.options[
+                    workspaceOperation.selectedIndex
+                ]?.textContent.trim() || "Not available";
+
+            const inputNames = uploadedWorkspaceFiles
+                .map(file => file.original_name)
+                .filter(Boolean)
+                .join(", ");
+
+            const metricLabels = {
+                missing_values_handled: "Missing Values Handled",
+                unresolved_missing_values: "Unresolved Values",
+                rows_before: "Rows Before",
+                rows_after: "Rows After",
+                files_processed: "Files Processed",
+                duplicates_removed: "Duplicates Removed",
+                empty_rows_removed: "Empty Rows Removed",
+                empty_columns_removed: "Empty Columns Removed",
+                columns_before: "Columns Before",
+                columns_after: "Columns After",
+                rows_filtered: "Rows Filtered",
+                rows_removed: "Rows Removed"
+            };
+
+            const metrics = Object.entries(metadata)
+                .filter(([key, value]) =>
+                    Object.prototype.hasOwnProperty.call(metricLabels, key) &&
+                    typeof value === "number" &&
+                    Number.isFinite(value)
+                );
+
+            const metricCards = metrics.map(([key, value]) => `
+                <div class="report-metric-card">
+                    <span>${escapeHTML(metricLabels[key])}</span>
+                    <strong>${value.toLocaleString()}</strong>
+                </div>
+            `).join("");
+
+            const outputFiles = (
+                Array.isArray(result.output_files)
+                    ? result.output_files
+                    : []
+            ).map(filePath => {
+                const filename = String(filePath)
+                    .replace(/\\/g, "/")
+                    .split("/")
+                    .pop();
+
+                const extension = filename.includes(".")
+                    ? filename.split(".").pop().toUpperCase()
+                    : "FILE";
+
+                return `
+                    <div class="report-file-card">
+                        <div class="report-file-info">
+                            <span class="report-file-icon">📄</span>
+
+                            <div>
+                                <strong>${escapeHTML(filename)}</strong>
+                                <small>${escapeHTML(extension)} processed output</small>
+                            </div>
+                        </div>
+
+                        <a
+                            href="/api/workspace/download/${encodeURIComponent(filename)}"
+                            class="workspace-download"
+                        >
+                            Download
+                        </a>
+                    </div>
+                `;
+            }).join("");
+
+            const technicalDetails = Object.keys(metadata).length
+                ? escapeHTML(JSON.stringify(metadata, null, 2))
+                : "No additional technical metadata available.";
+
+            const completedAt = new Date().toLocaleString();
+
+            workspaceResults.innerHTML = `
+                <div class="execution-report">
+
+                    <div class="report-header">
+                        <div>
+                            <span class="report-status">
+                                ✓ Completed Successfully
+                            </span>
+
+                            <h3>Execution Report</h3>
+
+                            <p>
+                                ${escapeHTML(
+                                    result.message ||
+                                    "Processing completed successfully."
+                                )}
+                            </p>
+                        </div>
+                    </div>
+
+                    <h4>Execution Information</h4>
+
+                    <div class="report-details">
+
+                        <div>
+                            <span>Agent</span>
+                            <strong>${escapeHTML(agentName)}</strong>
+                        </div>
+
+                        <div>
+                            <span>Operation</span>
+                            <strong>${escapeHTML(operationName)}</strong>
+                        </div>
+
+                        <div>
+                            <span>Input Files</span>
+                            <strong>${escapeHTML(inputNames || "Not available")}</strong>
+                        </div>
+
+                        <div>
+                            <span>Completed At</span>
+                            <strong>${escapeHTML(completedAt)}</strong>
+                        </div>
+
+                    </div>
+
+                    <h4>Processing Statistics</h4>
+
+                    <div class="report-metrics">
+                        ${
+                            metricCards ||
+                            '<p class="report-empty">No numerical processing statistics were returned.</p>'
+                        }
+                    </div>
+
+                    <h4>Generated Output</h4>
+
+                    <div class="report-output-files">
+                        ${
+                            outputFiles ||
+                            '<p class="report-empty">No output files were generated.</p>'
+                        }
+                    </div>
+
+                    <details class="report-technical-details">
+                        <summary>View Technical Details</summary>
+                        <pre>${technicalDetails}</pre>
+                    </details>
+
+                </div>
+            `;
+        }
+
+
+        // ==========================================
+        // EXECUTE WORKSPACE OPERATION
+        // ==========================================
+
+        workspaceExecute.addEventListener("click", async () => {
+
+            if (!uploadedWorkspaceFiles.length) {
+                showToast("Upload at least one file.");
+                return;
+            }
+
+            if (!workspaceAgent.value || !workspaceOperation.value) {
+                showToast("Select an agent and operation first.");
+                return;
+            }
+
+            let options;
+
+            try {
+                options = JSON.parse(workspaceOptions.value || "{}");
+
+                if (
+                    options === null ||
+                    Array.isArray(options) ||
+                    typeof options !== "object"
+                ) {
+                    throw new Error("Options must be a JSON object.");
+                }
+
+            } catch (error) {
+                showToast("Invalid options JSON: " + error.message);
+                return;
+            }
+
+            const requestData = {
+                agent_name: workspaceAgent.value,
+                operation: workspaceOperation.value,
+                input_files: uploadedWorkspaceFiles.map(
+                    file => file.stored_name
+                ),
+                options: options
+            };
+
+            workspaceExecute.disabled = true;
+            workspaceExecute.textContent = "Processing...";
+
+            workspaceStatus.hidden = false;
+            workspaceStatus.textContent =
+                "Processing your files locally...";
+
+            workspaceResults.innerHTML = `
+                <div class="empty-state">
+                    <h4>Processing your files...</h4>
+                    <p>Please wait while the selected operation runs.</p>
+                </div>
+            `;
+
+            try {
+
+                const response = await fetch("/api/tasks/execute", {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(requestData)
+                });
+
+                let result;
+
+                try {
+                    result = await response.json();
+                } catch {
+                    throw new Error(
+                        "The server returned an invalid response."
+                    );
+                }
+
+                if (!response.ok) {
+                    throw new Error(
+                        result.detail || "Processing failed."
+                    );
+                }
+
+                if (!result.success) {
+                    throw new Error(
+                        result.message || "Processing failed."
+                    );
+                }
+
+                // Display structured execution report
+                renderWorkspaceExecutionReport(result);
+
+                workspaceStatus.textContent =
+                    "Processing completed successfully.";
+
+                showToast("Processing completed successfully.");
+
+                // Refresh dashboard and task history
+                await loadTasks();
+                await loadTaskHistory();
+
+            } catch (error) {
+
+                console.error(
+                    "Workspace execution error:",
+                    error
+                );
+
+                workspaceStatus.textContent =
+                    "Processing failed.";
+
+                workspaceResults.innerHTML = `
+                    <div class="workspace-result-error">
+                        <h3>✕ Processing Failed</h3>
+                        <p>${escapeHTML(error.message)}</p>
+                    </div>
+                `;
+
+                showToast(error.message);
+
+            } finally {
+
+                workspaceExecute.textContent = "Run Operation";
+
+                updateWorkspaceExecuteState();
+            }
+        });
+
     // Quick Actions
     document.querySelectorAll(".action-item").forEach(button => {
         button.addEventListener("click", () => {
@@ -1162,6 +1670,8 @@ historyTaskList.addEventListener("click", async event => {
             } else if (action === "View Task History") {
                 showPage("history");
                 loadTaskHistory();
+            } else if (action === "Upload Files") {
+                showPage("workspace");
             } else {
                 showToast(action + " feature is coming soon.");
             }
@@ -1327,6 +1837,7 @@ historyTaskList.addEventListener("click", async event => {
         showPage("dashboard");
     }
 
+    loadWorkspaceAgents();
     initializeDashboard();
 
 });

@@ -40,6 +40,11 @@
                     </a>
 
                     <a href="#" class="nav-link">
+                        <span>⚡</span>
+                        Agent Workspace
+                    </a>
+
+                    <a href="#" class="nav-link">
                         <span>⇄</span>
                         Automations
                     </a>
@@ -645,7 +650,82 @@
 
             </section>
 
+            <!-- ================= AGENT WORKSPACE PAGE ================= -->
 
+            <section id="agent-workspace-page" class="page-section" hidden>
+
+                <div class="page-heading">
+                    <div>
+                        <h1>Agent Workspace</h1>
+                        <p>Upload files, select an operation and process them locally.</p>
+                    </div>
+                </div>
+
+                <div class="workspace-grid">
+
+                    <section class="content-card workspace-card">
+
+                        <h3>1. Select Agent</h3>
+
+                        <label for="workspace-agent">Automation Agent</label>
+                        <select id="workspace-agent">
+                            <option value="">Loading agents...</option>
+                        </select>
+
+                        <div id="workspace-agent-description" class="workspace-help">
+                            Select an agent to see its available operations.
+                        </div>
+
+                        <label for="workspace-operation">2. Select Operation</label>
+                        <select id="workspace-operation" disabled>
+                            <option value="">Select an agent first</option>
+                        </select>
+
+                        <div id="workspace-operation-description" class="workspace-help"></div>
+
+                        <label for="workspace-files">3. Upload Files</label>
+
+                        <div class="workspace-upload-area">
+                            <input type="file" id="workspace-files" multiple accept=".xlsx">
+                            <p>Select one or more supported files.</p>
+                        </div>
+
+                        <div id="workspace-file-list" class="workspace-file-list">
+                            No files selected.
+                        </div>
+
+                        <label for="workspace-options">4. Operation Options (JSON)</label>
+                        <textarea id="workspace-options" rows="5" spellcheck="false">{}</textarea>
+
+                        <p class="workspace-help">
+                            Use {} when no additional options are required.
+                        </p>
+
+                        <button id="workspace-execute" class="primary-button" disabled>
+                            Run Operation
+                        </button>
+
+                        <div id="workspace-status" class="workspace-status" hidden></div>
+
+                    </section>
+
+                    <section class="content-card workspace-card">
+
+                        <h3>Execution Results</h3>
+
+                        <div id="workspace-results" class="workspace-results">
+                            <div class="empty-state">
+                                <div class="empty-icon">⚙</div>
+                                <h4>Ready to process</h4>
+                                <p>Your execution results will appear here.</p>
+                            </div>
+                        </div>
+
+                    </section>
+
+                </div>
+
+            </section>
             <!-- ================= FOOTER ================= -->
 
             <footer class="footer">
@@ -667,7 +747,7 @@
 
     <!-- ================= JAVASCRIPT ================= -->
 
-    <script src="/static/js/app.js?v=2"></script>
+    <script src="/static/js/app.js?v=4"></script>
 
 </body>
 
